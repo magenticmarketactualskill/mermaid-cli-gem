@@ -1,0 +1,40 @@
+sequenceDiagram
+    participant User
+    participant CLI
+    participant Gem
+    participant Runner
+    participant Installer
+    participant System
+    
+    User->>CLI: mermaid-cli generate -i input.mmd -o output.svg
+    CLI->>Gem: generate(input, output, theme, background, config)
+    Gem->>Runner: new(input, output, theme, background, config)
+    Runner->>Runner: validate_input!()
+    alt Input file doesn't exist
+        Runner-->>CLI: raise InvalidInputError
+        CLI-->>User: ✗ Error: Input file not found
+    end
+    
+    Runner->>Installer: mmdc_available?()
+    Installer->>System: which mmdc
+    System-->>Installer: result
+    
+    alt mmdc not installed
+        Installer-->>Runner: false
+        Runner-->>CLI: raise MmdcNotFoundError
+        CLI-->>User: ✗ Error: mmdc not installed
+    end
+    
+    Installer-->>Runner: true
+    Runner->>Runner: build_command()
+    Runner->>System: Execute mmdc command
+    System-->>Runner: Success/Failure
+    
+    alt Command fails
+        Runner-->>CLI: raise Error
+        CLI-->>User: ✗ Error: mmdc command failed
+    end
+    
+    Runner-->>Gem: true
+    Gem-->>CLI: true
+    CLI-->>User: ✓ Diagram generated: output.svg

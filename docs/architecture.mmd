@@ -1,0 +1,64 @@
+classDiagram
+    class Gem {
+        +VERSION : String
+        +generate(input, output, theme, background, config) Boolean
+        +installed?() Boolean
+        +installation_guide() String
+    }
+    
+    class CLI {
+        -Thor
+        +generate() void
+        +doctor() void
+        +version() void
+        -status_icon(status) String
+    }
+    
+    class Runner {
+        -input : String
+        -output : String
+        -theme : String
+        -background : String
+        -config : String
+        +initialize(input, output, theme, background, config)
+        +execute() Boolean
+        -validate_input!() void
+        -check_mmdc_installed!() void
+        -build_command() String
+    }
+    
+    class Installer {
+        +mmdc_available?() Boolean
+        +node_available?() Boolean
+        +npm_available?() Boolean
+        +docker_available?() Boolean
+        +installation_guide() String
+        +installation_status() Hash
+        -npm_installation_guide() String
+        -docker_installation_guide() String
+        -general_installation_guide() String
+    }
+    
+    class Error {
+        <<StandardError>>
+    }
+    
+    class MmdcNotFoundError {
+        <<Error>>
+    }
+    
+    class InvalidInputError {
+        <<Error>>
+    }
+    
+    Gem --> CLI : uses
+    Gem --> Runner : creates
+    Gem --> Installer : queries
+    CLI --> Runner : creates
+    CLI --> Installer : queries
+    Runner --> Installer : validates
+    Runner ..> MmdcNotFoundError : raises
+    Runner ..> InvalidInputError : raises
+    Runner ..> Error : raises
+    MmdcNotFoundError --|> Error
+    InvalidInputError --|> Error
